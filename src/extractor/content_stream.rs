@@ -2735,6 +2735,13 @@ pub(crate) fn extract_page_text_items_with_options(
     } else {
         Vec::new()
     };
+    // After the coverage snapshot, which counts every painted run, and
+    // before the merge, which would interleave the copies glyph by glyph.
+    let overprinted =
+        super::overprint::drop_overprinted_runs(&mut items, &mut item_clips, &mut replaced_text);
+    if overprinted > 0 {
+        log::debug!("page {page_num}: {overprinted} overprinted text run(s) dropped");
+    }
     let items = if page_rotation == PageRotation::Upright {
         super::merge_text_items_with_clips(items, &item_clips, visual_rtl, &replaced_text)
     } else {
@@ -3996,11 +4003,11 @@ end"#
             "ToUnicode" => Object::Reference(f2_cmap),
         });
 
-        let content = b"BT /F1 12 Tf 10 700 Tm <41> Tj ET
+        let content = b"BT /F1 12 Tf 1 0 0 1 10 700 Tm <41> Tj ET
 q
-BT /F2 12 Tf 20 700 Tm <41> Tj ET
+BT /F2 12 Tf 1 0 0 1 20 700 Tm <41> Tj ET
 Q
-BT 30 700 Tm <41> Tj ET";
+BT 1 0 0 1 30 700 Tm <41> Tj ET";
         let content_id = doc.add_object(Object::Stream(Stream::new(
             dictionary! {},
             content.to_vec(),

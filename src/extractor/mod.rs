@@ -12,6 +12,7 @@ pub(crate) mod geometry;
 mod layout;
 mod links;
 pub(crate) mod math_glyphs;
+mod overprint;
 pub(crate) mod page_box;
 mod reading_order;
 mod scripts;
